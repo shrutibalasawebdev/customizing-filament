@@ -10,6 +10,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Tables\Columns\ImageColumn;
@@ -62,7 +63,9 @@ class BookUsersTable
                     ->modalDescription('Are you sure you want to cancel your request for this book?')
                     ->modalSubmitActionLabel('Yes')
                     ->modalCancelActionLabel('No')
-                    ->visible(fn($record) => $record->status === 'requested'),
+                    ->visible(fn($record) => $record->status === 'requested')
+                    ->successNotificationTitle('Request Cancelled')
+                    ->failureNotificationTitle('Failed to Cancel Request. Try again later'),
                 Action::make('return_book')
                     ->label('Return Book')
                     ->button()
@@ -96,6 +99,17 @@ class BookUsersTable
                         'review' => $data['review'],
                     ]);
                 })
+                ->successNotification(
+                    Notification::make('return_requested')
+                        ->title('Request placed successfully')
+                        ->body('Thank you for your feedback! You will be notified when your return is processed')
+                        ->icon('heroicon-check-circle')
+                )
+                ->failureNotification(
+                    Notification::make('return_failed')
+                        ->title('Failed to request return')
+                        ->body('Please try again later. Or contact support if the issue persists.')
+                )
                 ->visible(fn($record) => $record->status === 'borrowed' && !$record->return_requested_at),
             ])
             ->emptyStateHeading(

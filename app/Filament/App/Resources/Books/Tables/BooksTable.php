@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Resources\Books\Tables;
 
+use App\Filament\App\Resources\BookUsers\BookUserResource;
 use App\Filament\Tables\Columns\RatingColumn;
 use App\Models\BookUser;
 use Filament\Actions\Action;
@@ -9,6 +10,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
 use Filament\Tables\Columns\ImageColumn;
@@ -84,6 +86,22 @@ class BooksTable
                             ]
                         );
                     })
+                    ->successNotification(
+                        Notification::make()
+                            ->title('Book Requested')
+                            ->actions([
+                                Action::make('view_requests')
+                                    ->label('View all requests')
+                                    ->url(BookUserResource::getUrl())
+                                    ->button()
+                                    ->size('xs'),
+                            ])
+                            ->persistent()
+                    )
+                    ->failureNotification(
+                        Notification::make()
+                            ->title('Failed to request book. Try again later.')
+                    )
                     ->visible(fn($record) => !in_array($record?->currentBorrow?->status, ['requested', 'borrowed'])),
             ])
             ->searchPlaceholder('Search by title or author')
