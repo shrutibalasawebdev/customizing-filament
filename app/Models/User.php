@@ -57,4 +57,9 @@ class User extends Authenticatable implements FilamentUser
 
         return true;
     }
+
+    public function books()
+    {
+        return $this->belongsToMany(Book::class);
+    }
 }
