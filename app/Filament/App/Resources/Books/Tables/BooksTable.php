@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Resources\Books\Tables;
 
+use App\Filament\Tables\Columns\RatingColumn;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -27,14 +28,35 @@ class BooksTable
                         ->imageHeight( height: 'auto')
                         ->grow( condition: false),
                     Stack::make([
-                        TextColumn::make( name: 'title')
-                            ->size( size: TextSize::Large)
-                            ->weight( weight: FontWeight::SemiBold)
-                            ->searchable(),
-                        TextColumn::make( name: 'author')
-                            ->color( color: 'primary')
-                            ->searchable(),
-                    ])->space(1)
+                        Stack::make([
+                            TextColumn::make( name: 'title')
+                                ->size( size: TextSize::Large)
+                                ->weight( weight: FontWeight::SemiBold)
+                                ->searchable(),
+                            TextColumn::make( name: 'author')
+                                ->color( color: 'primary')
+                                ->searchable(),
+                        ]),
+                        RatingColumn::make( name: 'average_rating'),
+                        TextColumn::make('status')
+                            ->state(fn($record) => $record?->currentBorrow?->status)
+                            ->formatStateUsing(
+                                function($state) {
+                                    return match ($state) {
+                                        'requested' => 'Requested',
+                                        'borrowed' => 'Currently Reading',
+                                        'returned' => 'Read Before',
+                                        default => null,
+                                    };
+                                }
+                            )
+                        ->badge()
+                        ->colors([
+                            'warning' => 'requested',
+                            'success' => 'borrowed',
+                            'gray' => 'returned',
+                        ])
+                    ])->space(3)
 //                     View::make('filament.app.resources.books.book-info')
                 ])
             ])->contentGrid([

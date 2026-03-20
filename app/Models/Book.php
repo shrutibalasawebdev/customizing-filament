@@ -17,4 +17,10 @@ class Book extends Model
     {
         return $this->belongsToMany(User::class);
     }
+
+    public function currentBorrow()
+    {
+        return $this->hasOne(BookUser::class)
+            ->where('user_id', auth()->id());
+    }
 }
