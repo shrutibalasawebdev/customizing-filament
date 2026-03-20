@@ -21,7 +21,12 @@ class BookResource extends Resource
 {
     protected static ?string $model = Book::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $modelLabel = 'Catalog';
+    protected static ?string $pluralModelLabel = 'Catalog';
+    protected static ?string $slug = 'catalog';
+    protected static ?int $navigationSort = 1;
+
+    protected static string|BackedEnum|null $navigationIcon = 'tabler-books';
 
     protected static ?string $recordTitleAttribute = 'title';
 

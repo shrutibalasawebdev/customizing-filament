@@ -19,7 +19,11 @@ class BookUserResource extends Resource
 {
     protected static ?string $model = BookUser::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $modelLabel = 'My Book';
+    protected static ?string $slug = 'my-books';
+    protected static ?int $navigationSort = 2;
+
+    protected static string|BackedEnum|null $navigationIcon = 'tabler-book-2';
 
     public static function getEloquentQuery(): Builder
     {

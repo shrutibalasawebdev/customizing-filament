@@ -64,6 +64,7 @@ class BookUsersTable
                     ->modalDescription('Are you sure you want to cancel your request for this book?')
                     ->modalSubmitActionLabel('Yes')
                     ->modalCancelActionLabel('No')
+                    ->after(fn($livewire) => $livewire->dispatch('refresh-sidebar'))
                     ->visible(fn($record) => $record->status === 'requested')
                     ->successNotificationTitle('Request Cancelled')
                     ->failureNotificationTitle('Failed to Cancel Request. Try again later'),

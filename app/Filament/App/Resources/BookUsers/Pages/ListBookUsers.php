@@ -15,21 +15,21 @@ class ListBookUsers extends ListRecords
     public function getTabs(): array
     {
         return [
-            'requested' => Tab::make()
+            'requested' => Tab::make('Requested Books')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'requested'))
-                ->icon('heroicon-o-clock')
+                ->icon('tabler-clock-plus')
                 ->badge(
                     fn () => auth()->user()->books()->where('status', 'requested')->count()
                 ),
-            'borrowed' => Tab::make()
+            'borrowed' => Tab::make('Currently Reading')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'borrowed'))
-                ->icon('heroicon-o-book-open')
+                ->icon('tabler-book')
                 ->badge(
                     fn () => auth()->user()->books()->where('status', 'borrowed')->count()
                 ),
-            'returned' => Tab::make()
+            'returned' => Tab::make('Past Reads')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'returned'))
-                ->icon('heroicon-o-check-circle')
+                ->icon('tabler-book-2')
                 ->badge(
                     fn () => auth()->user()->books()->where('status', 'returned')->count()
                 ),
