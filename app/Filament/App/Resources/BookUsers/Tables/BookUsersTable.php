@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\BookUsers\Tables;
 
 use App\Filament\App\Resources\Books\BookResource;
+use App\Filament\Forms\Components\Rating;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -75,15 +76,7 @@ class BookUsersTable
                     ->modalHeading('Did you like the book?')
                     ->modalDescription('Your feedback helps us improve our recommendations.')
                     ->schema([
-                        Select::make('rating')
-                            ->label('Rate the book')
-                            ->options([
-                                5 => '5 - Excellent',
-                                4 => '4 - Very Good',
-                                3 => '3 - Good',
-                                2 => '2 - Fair',
-                                1 => '1 - Poor',
-                            ])
+                        Rating::make('rating')
                             ->required(),
                         RichEditor::make('review')
                             ->label('Write a Review')
