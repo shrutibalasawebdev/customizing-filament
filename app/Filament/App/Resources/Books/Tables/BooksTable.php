@@ -3,6 +3,8 @@
 namespace App\Filament\App\Resources\Books\Tables;
 
 use App\Filament\Tables\Columns\RatingColumn;
+use App\Models\BookUser;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -23,10 +25,6 @@ class BooksTable
         return $table
             ->columns([
                 Split::make([
-                    ImageColumn::make( name: 'image')
-                        ->imageWidth( width: 80)
-                        ->imageHeight( height: 'auto')
-                        ->grow( condition: false),
                     Stack::make([
                         Stack::make([
                             TextColumn::make( name: 'title')
@@ -56,13 +54,37 @@ class BooksTable
                             'success' => 'borrowed',
                             'gray' => 'returned',
                         ])
-                    ])->space(3)
-//                     View::make('filament.app.resources.books.book-info')
+                    ])->space(3),
+                    ImageColumn::make( name: 'image')
+                        ->imageWidth( width: 80)
+                        ->imageHeight( height: 'auto')
+                        ->grow( condition: false),
                 ])
             ])->contentGrid([
                 'default' => 1,
                 'md' => 2,
                 'xl' => 3
+            ])
+            ->recordActions([
+                Action::make('request')
+                    ->label('Request Book')
+                    ->button()
+                    ->outlined()
+                    ->size('xs')
+                    ->icon('heroicon-o-clock')
+                    ->action(function($record) {
+                        BookUser::updateOrCreate(
+                            [
+                                'user_id' => auth()->id(),
+                                'book_id' => $record->id,
+                            ],
+                            [
+                                'status' => 'requested',
+                                'requested_at' => now(),
+                            ]
+                        );
+                    })
+                    ->visible(fn($record) => !in_array($record?->currentBorrow?->status, ['requested', 'borrowed'])),
             ])
             ->searchPlaceholder('Search by title or author')
             ->paginated([12]);
